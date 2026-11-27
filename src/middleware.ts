@@ -18,7 +18,12 @@ export default auth((req) => {
   // Redirect logged in users away from auth pages
   if (isLoggedIn && isOnAuth) {
     const callbackUrl = req.nextUrl.searchParams.get('callbackUrl') || '/';
-    return NextResponse.redirect(new URL(callbackUrl, req.nextUrl));
+    const targetUrl = new URL(callbackUrl, req.nextUrl);
+    // Only allow same-origin redirects to prevent open-redirect attacks.
+    if (targetUrl.origin !== req.nextUrl.origin) {
+      return NextResponse.redirect(new URL('/', req.nextUrl));
+    }
+    return NextResponse.redirect(targetUrl);
   }
 
   // Protect seller routes
