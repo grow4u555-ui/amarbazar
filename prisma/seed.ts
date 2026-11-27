@@ -3,16 +3,24 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
+function requireSeedSecret(name: string): string {
+  const value = process.env[name];
+  if (!value || value.length < 12) {
+    throw new Error(`${name} must be set to a value of at least 12 characters before running the seed.`);
+  }
+  return value;
+}
+
 async function main() {
   console.log('🌱 Starting database seed...');
 
   // Create admin user
-  const adminPassword = await bcrypt.hash('admin123', 12);
+  const adminPassword = await bcrypt.hash(requireSeedSecret('ADMIN_SEED_PASSWORD'), 12);
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@bazaarconnect.in' },
+    where: { email: process.env.ADMIN_SEED_EMAIL || 'admin@bazaarconnect.in' },
     update: {},
     create: {
-      email: 'admin@bazaarconnect.in',
+      email: process.env.ADMIN_SEED_EMAIL || 'admin@bazaarconnect.in',
       name: 'Admin User',
       passwordHash: adminPassword,
       role: UserRole.SUPER_ADMIN,
@@ -23,7 +31,7 @@ async function main() {
   console.log('✅ Admin user created:', admin.email);
 
   // Create demo customer
-  const customerPassword = await bcrypt.hash('customer123', 12);
+  const customerPassword = await bcrypt.hash(requireSeedSecret('DEMO_CUSTOMER_PASSWORD'), 12);
   const customer = await prisma.user.upsert({
     where: { email: 'customer@demo.com' },
     update: {},
@@ -39,7 +47,7 @@ async function main() {
   console.log('✅ Demo customer created:', customer.email);
 
   // Create demo seller
-  const sellerPassword = await bcrypt.hash('seller123', 12);
+  const sellerPassword = await bcrypt.hash(requireSeedSecret('DEMO_SELLER_PASSWORD'), 12);
   const seller = await prisma.user.upsert({
     where: { email: 'seller@demo.com' },
     update: {},
