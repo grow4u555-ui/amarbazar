@@ -29,12 +29,14 @@ export default auth((req) => {
   // Protect seller routes
   if (isOnSeller || isApiSeller) {
     if (!isLoggedIn) {
+      if (isApiSeller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       const callbackUrl = req.nextUrl.pathname + req.nextUrl.search;
       return NextResponse.redirect(
         new URL(`/auth/login?callbackUrl=${encodeURIComponent(callbackUrl)}`, req.nextUrl)
       );
     }
     if (req.auth?.user?.role !== 'SELLER' && req.auth?.user?.role !== 'ADMIN' && req.auth?.user?.role !== 'SUPER_ADMIN') {
+      if (isApiSeller) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       return NextResponse.redirect(new URL('/seller/register', req.nextUrl));
     }
   }
@@ -42,12 +44,14 @@ export default auth((req) => {
   // Protect admin routes
   if (isOnAdmin || isApiAdmin) {
     if (!isLoggedIn) {
+      if (isApiAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       const callbackUrl = req.nextUrl.pathname + req.nextUrl.search;
       return NextResponse.redirect(
         new URL(`/auth/login?callbackUrl=${encodeURIComponent(callbackUrl)}`, req.nextUrl)
       );
     }
     if (req.auth?.user?.role !== 'ADMIN' && req.auth?.user?.role !== 'SUPER_ADMIN') {
+      if (isApiAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       return NextResponse.redirect(new URL('/', req.nextUrl));
     }
   }
