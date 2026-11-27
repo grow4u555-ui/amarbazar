@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Bengali, Noto_Sans_Devanagari } from 'next/font/google';
-import './styles/globals.css';
+import '../styles/globals.css';
 import { Providers } from './providers';
 
 const inter = Inter({
