@@ -185,7 +185,7 @@ model SellerProfile {
   updatedAt       DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kycDocuments KYCDocument[]
+  documents KYCDocument[]
 
   @@index([kycStatus])
   @@index([isActive])
@@ -363,7 +363,7 @@ model Cart {
   userId    String     @unique
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
-  expiresAt DateTime   @default(now())
+  expiresAt DateTime   @default(dbgenerated("CURRENT_TIMESTAMP + INTERVAL '30 days'"))
 
   user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   items CartItem[]
