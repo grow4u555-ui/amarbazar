@@ -99,12 +99,24 @@ model User {
 
   // Relations
   addresses     Address[]
+  products      Product[]
+  cart          Cart?
+  wishlist      Wishlist?
   orders        Order[]   @relation("CustomerOrders")
   sellerOrders  Order[]   @relation("SellerOrders")
   sellerProfile SellerProfile?
   wallet        Wallet?
   notifications Notification[]
-  reviews       Review[]
+  customerReviews Review[] @relation("ReviewCustomer")
+  sellerReviews   Review[] @relation("ReviewSeller")
+  sellerDisputes  Dispute[] @relation("SellerDisputes")
+  customerDisputes Dispute[] @relation("CustomerDisputes")
+  payouts         Payout[]
+  disputeMessages DisputeMessage[]
+  reviewHelpfulVotes ReviewHelpful[]
+  customerConversations Conversation[] @relation("CustomerConversations")
+  sellerConversations Conversation[] @relation("SellerConversations")
+  couponUsages    CouponUsage[]
   chatMessages  ChatMessage[]
   sessions      Session[]
   accounts      Account[]
@@ -173,9 +185,7 @@ model SellerProfile {
   updatedAt       DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  products Product[]
-  payouts  Payout[]
-  disputes Dispute[]
+  kycDocuments KYCDocument[]
 
   @@index([kycStatus])
   @@index([isActive])
@@ -293,6 +303,7 @@ model Product {
   reviews    Review[]
   wishlistItems WishlistItem[]
   cartItems  CartItem[]
+  conversations Conversation[]
 
   @@unique([sellerId, sku])
   @@index([categoryId, isActive])
@@ -318,6 +329,9 @@ model ProductVariant {
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItems OrderItem[]
+  inventory Inventory[]
+  cartItems CartItem[]
+  wishlistItems WishlistItem[]
 
   @@index([productId, isActive])
 }
@@ -349,7 +363,7 @@ model Cart {
   userId    String     @unique
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
-  expiresAt DateTime   @default(now() + interval '30 days')
+  expiresAt DateTime   @default(now())
 
   user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   items CartItem[]
@@ -445,6 +459,7 @@ model Order {
   seller              User         @relation("SellerOrders", fields: [sellerId], references: [id])
   items               OrderItem[]
   payments            Payment[]
+  couponUsages        CouponUsage[]
   statusHistory       OrderStatusHistory[]
   dispute             Dispute?
   return              Return?
@@ -480,6 +495,7 @@ model OrderItem {
   order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product  Product @relation(fields: [productId], references: [id])
   variant  ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  returns  Return[]
 
   @@index([orderId])
   @@index([productId])
@@ -520,6 +536,7 @@ model Payment {
   updatedAt         DateTime      @updatedAt
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds Refund[]
 
   @@index([orderId])
   @@index([razorpayPaymentId])
@@ -610,6 +627,7 @@ model Return {
 
   order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderItem  OrderItem  @relation(fields: [orderItemId], references: [id])
+  refunds    Refund[]
 
   @@index([orderId])
   @@index([status])
@@ -698,14 +716,15 @@ model Review {
   sellerReply   String?
   sellerRepliedAt DateTime?
   helpfulCount  Int      @default(0)
+  helpfulVotes  ReviewHelpful[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderItem  OrderItem @relation(fields: [orderItemId], references: [id])
   product    Product @relation(fields: [productId], references: [id])
-  customer   User    @relation(fields: [customerId], references: [id])
-  seller     User    @relation(fields: [sellerId], references: [id])
+  customer   User    @relation("ReviewCustomer", fields: [customerId], references: [id])
+  seller     User    @relation("ReviewSeller", fields: [sellerId], references: [id])
 
   @@index([productId, isPublished])
   @@index([sellerId, isPublished])
