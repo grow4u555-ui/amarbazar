@@ -40,8 +40,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new Error('Invalid email or password');
         }
 
-        if (user.status === 'SUSPENDED') {
-          throw new Error('Your account has been suspended. Please contact support.');
+        if (user.status !== 'ACTIVE') {
+          throw new Error(
+            user.status === 'SUSPENDED'
+              ? 'Your account has been suspended. Please contact support.'
+              : 'Your account is not active yet. Please complete verification or contact support.'
+          );
         }
 
         const isValid = await bcrypt.compare(
@@ -103,42 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return session;
     },
-    async signIn({ user, account, profile }) {
-      if (account?.provider === 'google' || account?.provider === 'github') {
-        const existingUser = await prisma.user.findUnique({
-          where: { email: user.email! },
-        });
 
-        if (existingUser) {
-          // Link account if not already linked
-          const existingAccount = await prisma.account.findFirst({
-            where: {
-              userId: existingUser.id,
-              provider: account.provider,
-            },
-          });
-
-          if (!existingAccount) {
-            await prisma.account.create({
-              data: {
-                userId: existingUser.id,
-                type: account.type,
-                provider: account.provider,
-                providerAccountId: account.providerAccountId,
-                refresh_token: account.refresh_token,
-                access_token: account.access_token,
-                expires_at: account.expires_at,
-                token_type: account.token_type,
-                scope: account.scope,
-                id_token: account.id_token,
-                session_state: account.session_state,
-              },
-            });
-          }
-        }
-      }
-      return true;
-    },
   },
   events: {
     async createUser({ user }) {
@@ -151,20 +120,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
       });
 
-      // Create default addresses
-      await prisma.address.create({
-        data: {
-          userId: user.id,
-          type: 'shipping',
-          name: user.name || 'User',
-          phone: '',
-          addressLine1: '',
-          city: '',
-          state: '',
-          pincode: '',
-          isDefault: true,
-        },
-      });
     },
   },
   debug: process.env.NODE_ENV === 'development',
