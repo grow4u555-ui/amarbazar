@@ -1,3 +1,4 @@
+
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
@@ -8,32 +9,38 @@ import prisma from './prisma';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
+
   session: {
     strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 30 * 24 * 60 * 60,
   },
+
   pages: {
     signIn: '/auth/login',
-    signUp: '/auth/register',
     error: '/auth/error',
     verifyRequest: '/auth/verify-request',
     newUser: '/onboarding',
   },
+
   providers: [
     CredentialsProvider({
       name: 'credentials',
+
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
         remember: { label: 'Remember me', type: 'checkbox' },
       },
+
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
           throw new Error('Email and password are required');
         }
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email as string },
+          where: {
+            email: credentials.email as string,
+          },
         });
 
         if (!user || !user.passwordHash) {
@@ -57,7 +64,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new Error('Invalid email or password');
         }
 
-        // Update last login
         await prisma.user.update({
           where: { id: user.id },
           data: { lastLoginAt: new Date() },
@@ -72,6 +78,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
+
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
@@ -83,35 +90,52 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
       },
     }),
+
     GitHubProvider({
       clientId: process.env.GITHUB_CLIENT_ID!,
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
     }),
   ],
+
   callbacks: {
     async jwt({ token, user, trigger, session }) {
       if (user) {
-        token.id = user.id;
-        token.role = (user as any).role;
+        if (typeof user.id === 'string') {
+          token.id = user.id;
+        }
+
+        token.role = user.role;
       }
+
       if (trigger === 'update' && session) {
         token.name = session.name;
         token.image = session.image;
       }
+
       return token;
     },
+
     async session({ session, token }) {
-      if (token && session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as string;
+      if (session.user) {
+        if (typeof token.id === 'string') {
+          session.user.id = token.id;
+        }
+
+        if (typeof token.role === 'string') {
+          session.user.role = token.role;
+        }
       }
+
       return session;
     },
-
   },
+
   events: {
     async createUser({ user }) {
-      // Create wallet for new user
+      if (!user.id) {
+        throw new Error('Cannot create wallet: user ID is missing.');
+      }
+
       await prisma.wallet.create({
         data: {
           userId: user.id,
@@ -119,9 +143,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           pendingBalance: 0,
         },
       });
-
     },
   },
+
   debug: process.env.NODE_ENV === 'development',
   secret: process.env.NEXTAUTH_SECRET,
 });
@@ -138,13 +162,6 @@ declare module 'next-auth' {
   }
 
   interface User {
-    role: string;
-  }
-}
-
-declare module 'next-auth/jwt' {
-  interface JWT {
-    id: string;
     role: string;
   }
 }
