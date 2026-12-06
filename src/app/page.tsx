@@ -21,21 +21,6 @@ const categories = [
 export default function HomePage() {
   return (
     <main className="market-shell min-h-screen">
-      <div className="top-strip"><span>Thoughtfully selected. Fairly priced.</span><span>Free delivery on eligible orders across India</span></div>
-      <header className="site-header">
-        <Link href="/" className="brand-mark"><span className="brand-icon"><ShoppingBag size={19}/></span><span>Amar<span>Bazar</span><small>THE EVERYDAY MARKETPLACE</small></span></Link>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#categories">Categories</a><a href="#featured">Discover</a><a href="#story">Our Story</a><a href="#benefits">Why AmarBazar</a>
-        </nav>
-        <div className="header-actions">
-          <a className="icon-action search-action" href="#featured" aria-label="Search products"><Search size={19}/></a>
-          <Link className="icon-action" href="/auth/login" aria-label="Account"><UserRound size={19}/></Link>
-          <Link className="icon-action" href="/auth/login" aria-label="Wishlist"><Heart size={19}/></Link>
-          <Link className="header-login" href="/auth/login">Sign in</Link>
-          <Link className="header-cta" href="/auth/register">Join us <ArrowRight size={15}/></Link>
-        </div>
-      </header>
-
       <section className="hero-section">
         <div className="hero-copy">
           <p className="eyebrow"><Sparkles size={14}/> A better way to shop</p>
@@ -82,14 +67,7 @@ export default function HomePage() {
 
       <section className="newsletter-section"><div><p className="eyebrow">Stay in the loop</p><h2>A little good news<br/>for your <em>inbox.</em></h2><p>Be first to hear about new finds, special offers and stories from AmarBazar.</p></div><form className="newsletter-form" action="/auth/register"><label htmlFor="newsletter-email">Your email address</label><div><input id="newsletter-email" type="email" placeholder="you@example.com" required/><button type="submit" aria-label="Join AmarBazar"><ArrowRight size={18}/></button></div><small>By joining, you agree to receive updates from AmarBazar.</small></form></section>
 
-      <footer className="site-footer">
-        <div className="footer-brand"><Link href="/" className="brand-mark"><span className="brand-icon"><ShoppingBag size={19}/></span><span>Amar<span>Bazar</span><small>THE EVERYDAY MARKETPLACE</small></span></Link><p>Everyday discoveries, brought a little closer.</p><div className="social-links"><a href="#footer" aria-label="Facebook"><Facebook size={16}/></a><a href="#footer" aria-label="Instagram"><Instagram size={16}/></a><a href="#footer" aria-label="YouTube"><Youtube size={16}/></a></div></div>
-        <div className="footer-column"><strong>Explore</strong><a href="#categories">Categories</a><a href="#featured">Popular picks</a><a href="#story">About AmarBazar</a><Link href="/auth/register">Create account</Link></div>
-        <div className="footer-column"><strong>Customer care</strong><a href="mailto:hello@amarbazar.in?subject=AmarBazar%20Support">Help centre</a><Link href="/policies/shipping-delivery">Shipping information</Link><Link href="/policies/return-refund">Returns & refunds</Link><Link href="/policies/privacy">Privacy policy</Link><Link href="/policies/cancellation">Cancellation policy</Link></div>
-        <div className="footer-column"><strong>Legal & policies</strong><Link href="/policies">All policies</Link><Link href="/policies/terms">Terms & conditions</Link><Link href="/policies/seller-agreement">Seller agreement</Link><Link href="/policies/registration-fee">Seller registration fee</Link><Link href="/policies/commission-settlement">Commission & settlement</Link><Link href="/policies/fraud-prevention">Fraud prevention</Link><Link href="/policies/dispute-resolution">Dispute resolution</Link></div>
-        <div className="footer-column" id="footer"><strong>Get in touch</strong><a href="mailto:hello@amarbazar.in"><Mail size={15}/> hello@amarbazar.in</a><a href="tel:+910000000000"><Phone size={15}/> Customer support</a><span><MapPin size={15}/> Made for shoppers across India</span></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} AmarBazar. All rights reserved.</span><span>Thoughtful shopping starts here.</span></div>
-      </footer>
+
     </main>
   );
 }
