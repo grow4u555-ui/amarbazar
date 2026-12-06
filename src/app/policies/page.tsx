@@ -59,6 +59,26 @@ export default function PoliciesPage() {
         <div className="mt-8 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm leading-7 text-amber-100">
           <strong>Important:</strong> No-return wording does not override statutory consumer rights. Applicable Indian consumer, e-commerce, data-protection, tax, payment and product-specific rules prevail where they apply.
         </div>
+        <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-7">
+          <h2 className="text-xl font-semibold text-amber-200">All Legal Policies</h2>
+          <p className="mt-2 text-sm leading-6 text-stone-300">প্রতিটি নীতির জন্য আলাদা পেজ খুলুন। এগুলো বর্তমানে review draft, চূড়ান্ত আইনি নথি নয়।</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {[
+              ['Terms & Conditions', '/policies/terms'],
+              ['Seller Agreement', '/policies/seller-agreement'],
+              ['Seller Registration Fee Policy', '/policies/registration-fee'],
+              ['Commission & Settlement Policy', '/policies/commission-settlement'],
+              ['Shipping & Delivery Policy', '/policies/shipping-delivery'],
+              ['Return & Refund Policy', '/policies/return-refund'],
+              ['Fake Return & Fraud Prevention Policy', '/policies/fraud-prevention'],
+              ['Dispute Resolution Policy', '/policies/dispute-resolution'],
+              ['Privacy Policy', '/policies/privacy'],
+              ['Cancellation Policy', '/policies/cancellation'],
+            ].map(([label, href]) => (
+              <Link key={href} href={href} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-stone-200 transition hover:border-amber-400/50 hover:text-amber-200">{label} ↗</Link>
+            ))}
+          </div>
+        </section>
         <div className="mt-8 space-y-5">
           {sections.map((section) => (
             <section key={section.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-7">
