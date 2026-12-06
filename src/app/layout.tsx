@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   title: { default: "AmarBazar | Everyday Marketplace", template: '%s | AmarBazar' },
   description: "Discover thoughtful finds, trusted sellers and everyday essentials at AmarBazar, a marketplace made for India.",
   keywords: ['AmarBazar', 'marketplace', 'ecommerce', 'India', 'online shopping'],
-  authors: [{ name: 'AmarBazar' }],
-  creator: 'AmarBazar',
+  authors: [{ name: 'Surajit' }],
+  creator: 'Surajit',
   publisher: 'AmarBazar',
   robots: { index: true, follow: true },
   openGraph: {
