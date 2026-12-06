@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import {
   ArrowRight, ShoppingBag, Search, UserRound, Heart, Truck, ShieldCheck,
-  Headphones, Star, Sparkles, Facebook, Instagram, Youtube, Mail, Phone, MapPin,
-  ChevronRight, PackageCheck, CreditCard, Store
+  Headphones, Sparkles, Facebook, Instagram, Youtube, Mail, Phone, MapPin,
+  ChevronRight, PackageCheck, CreditCard
 } from 'lucide-react';
 
 const products = [
