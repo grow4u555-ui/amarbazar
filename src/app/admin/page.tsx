@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Activity, ArrowUpRight, Boxes, ClipboardList, Package, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
+import { Activity, ArrowUpRight, Boxes, ClipboardList, Package, ShieldCheck, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
 import prisma from '@/lib/prisma';
 
 const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value / 100);
