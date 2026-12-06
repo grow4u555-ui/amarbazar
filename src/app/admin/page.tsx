@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Activity, ArrowUpRight, Boxes, ClipboardList, Package, ShieldCheck, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
+import { Activity, ArrowUpRight, Boxes, ClipboardList, Package, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
 import prisma from '@/lib/prisma';
 
 const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value / 100);
@@ -7,7 +7,7 @@ const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'curren
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
-  const [users, customers, sellers, products, activeProducts, orders, pendingOrders, paidRevenue, pendingKyc, recentOrders, recentUsers] = await Promise.all([
+  const [users, customers, sellers, products, activeProducts, orders, pendingOrders, paidRevenue, recentOrders, recentUsers] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: 'CUSTOMER' } }),
     prisma.user.count({ where: { role: 'SELLER' } }),
@@ -16,7 +16,6 @@ export default async function AdminDashboardPage() {
     prisma.order.count(),
     prisma.order.count({ where: { status: 'PENDING' } }),
     prisma.order.aggregate({ where: { paymentStatus: 'PAID' }, _sum: { totalAmount: true } }),
-    prisma.sellerProfile.count({ where: { kycStatus: 'PENDING' } }),
     prisma.order.findMany({ take: 6, orderBy: { createdAt: 'desc' }, include: { customer: { select: { name: true, email: true } } } }),
     prisma.user.findMany({ take: 5, orderBy: { createdAt: 'desc' }, select: { id: true, name: true, email: true, role: true, status: true, createdAt: true } }),
   ]);
@@ -38,7 +37,7 @@ export default async function AdminDashboardPage() {
         <div className="space-y-2 text-sm text-slate-300">
           <div className="rounded-lg px-3 py-2"><Package className="mr-3 inline" size={17}/> Products</div>
           <div className="rounded-lg px-3 py-2"><Users className="mr-3 inline" size={17}/> Customers & users</div>
-          <div className="rounded-lg px-3 py-2"><Store className="mr-3 inline" size={17}/> Sellers & KYC</div>
+          <div className="rounded-lg px-3 py-2"><Store className="mr-3 inline" size={17}/> Sellers & deposits</div>
           <div className="rounded-lg px-3 py-2"><ClipboardList className="mr-3 inline" size={17}/> Orders</div>
           <div className="rounded-lg px-3 py-2"><Wallet className="mr-3 inline" size={17}/> Payments & payouts</div>
           <div className="rounded-lg px-3 py-2"><Boxes className="mr-3 inline" size={17}/> Categories & inventory</div>
@@ -62,7 +61,7 @@ export default async function AdminDashboardPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-bold">Needs attention</h2><p className="mb-5 text-sm text-slate-500">Items that may need an admin review</p>
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-xl bg-amber-50 p-4"><span className="text-sm font-medium text-amber-900">Seller KYC pending</span><strong className="text-xl text-amber-800">{pendingKyc}</strong></div>
+              <div className="flex items-center justify-between rounded-xl bg-amber-50 p-4"><span className="text-sm font-medium text-amber-900">Registered sellers</span><strong className="text-xl text-amber-800">{sellers}</strong></div>
               <div className="flex items-center justify-between rounded-xl bg-sky-50 p-4"><span className="text-sm font-medium text-sky-900">Pending orders</span><strong className="text-xl text-sky-800">{pendingOrders}</strong></div>
               <div className="flex items-center justify-between rounded-xl bg-emerald-50 p-4"><span className="text-sm font-medium text-emerald-900">Active products</span><strong className="text-xl text-emerald-800">{activeProducts}</strong></div>
             </div>
